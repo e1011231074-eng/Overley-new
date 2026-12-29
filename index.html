@@ -32,7 +32,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: transparent;
+      background: transparent !important;
       font-family: 'Rajdhani', sans-serif;
       display: flex;
       align-items: center;
@@ -40,10 +40,9 @@
     }
 
     body.preview-bg {
-      background: radial-gradient(circle at center, #2b1810 0%, #110907 100%);
+      background: radial-gradient(circle at center, #2b1810 0%, #110907 100%) !important;
     }
 
-    /* Toolbar Kontrol Preview (Sembunyikan dengan tombol H saat Live) */
     .control-bar {
       position: fixed;
       top: 12px;
@@ -98,11 +97,6 @@
       border-color: var(--accent-gold);
     }
 
-    .ctrl-btn.danger:hover {
-      background: #c1121f;
-    }
-
-    /* Kanvas Tetap 1920 x 1080 (16:9 Full HD) */
     .overlay-stage {
       position: relative;
       width: 1920px;
@@ -113,7 +107,6 @@
       transform-origin: center center;
     }
 
-    /* === BAGIAN ATAS: 2 KARTU OBSIDIA === */
     .top-section {
       position: absolute;
       top: 0;
@@ -144,16 +137,9 @@
       height: 235px;
       border-radius: 12px;
       overflow: hidden;
-      cursor: pointer;
       background: linear-gradient(160deg, #4a0404 0%, #1c0202 100%);
       border: 2px solid var(--accent-gold);
       box-shadow: 0 0 18px rgba(255, 110, 0, 0.45), inset 0 0 12px rgba(255, 183, 3, 0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .title-card:hover {
-      transform: translateY(-4px) scale(1.02);
-      box-shadow: 0 0 26px rgba(255, 183, 3, 0.8);
     }
 
     .title-card img {
@@ -163,21 +149,6 @@
       height: 100%;
       object-fit: cover;
       z-index: 1;
-    }
-
-    .card-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: rgba(255, 209, 102, 0.65);
-      text-align: center;
-      padding: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      z-index: 0;
     }
 
     .card-badge {
@@ -224,16 +195,8 @@
       color: #fff;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
       margin-top: 2px;
-      outline: none;
-      cursor: text;
     }
 
-    .rank-text:focus {
-      background: rgba(255, 183, 3, 0.25);
-      border-radius: 4px;
-    }
-
-    /* === FRAME FACECAM (OPSIONAL - KANAN BAWAH) === */
     .facecam-frame {
       position: absolute;
       right: 36px;
@@ -266,7 +229,6 @@
       letter-spacing: 1px;
     }
 
-    /* === BAGIAN BAWAH: RUNNING TICKER & BRANDING === */
     .bottom-section {
       position: absolute;
       bottom: 0;
@@ -276,7 +238,6 @@
       flex-direction: column;
     }
 
-    /* Pita Marquee Merah Marun */
     .ticker-bar {
       width: 100%;
       height: 44px;
@@ -321,15 +282,10 @@
     }
 
     @keyframes marquee {
-      0% {
-        transform: translateX(0);
-      }
-      100% {
-        transform: translateX(-100%);
-      }
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
     }
 
-    /* Branding Bar Bawah */
     .branding-bar {
       width: 100%;
       height: 78px;
@@ -399,210 +355,34 @@
     }
   </style>
 </head>
-<body class="preview-bg">
-  <!-- Panel Kontrol Preview -->
-  <div class="control-bar" id="controlBar">
+<body>
+  <!-- Panel Kontrol Tersembunyi Otomatis (Tekan H jika ingin munculkan di browser) -->
+  <div class="control-bar hidden" id="controlBar">
     <span class="res-badge">1920 × 1080</span>
-    <button class="ctrl-btn" id="toggleBgBtn">Background: Preview</button>
+    <button class="ctrl-btn" id="toggleBgBtn">Background: Transparan</button>
     <button class="ctrl-btn" id="toggleMarqueeBtn">Marquee: ON</button>
     <button class="ctrl-btn" id="toggleCamBtn">Facecam: ON</button>
-    <button class="ctrl-btn danger" id="resetBtn">Reset Foto</button>
     <button class="ctrl-btn" id="hideBarBtn">Sembunyikan (H)</button>
   </div>
 
-  <!-- Input File Tersembunyi untuk Upload Foto Kartu -->
-  <input type="file" id="imageUploader" accept="image/*" style="display: none" />
-
   <!-- Kanvas Overlay 1920 x 1080 -->
   <div class="overlay-stage" id="overlayStage">
-    <!-- Bagian Atas: 2 Kartu Obsidia Simetris di Tengah -->
     <div class="top-section">
       <div class="cards-container">
         <!-- Kartu 1: Obsidia Supreme -->
-        <div class="title-card" data-card-id="obsidia-supreme" title="Klik untuk ganti foto | Double-klik teks untuk edit rank">
+        <div class="title-card">
           <div class="card-badge">Supreme</div>
-          <div class="card-placeholder">
-            <span>Klik Upload<br />Foto Obsidia</span>
-          </div>
-          <img id="img-obsidia-supreme" alt="Obsidia Supreme" style="display: none" />
+          <!-- Pastikan nama file foto di GitHub sama dengan src di bawah ini -->
+          <img src="obsidia.jpg" alt="Obsidia Supreme" />
           <div class="card-info">
             <div class="hero-name">Obsidia</div>
-            <div class="rank-text" data-rank-id="rank-obsidia-supreme"></div>
+            <!-- Isi teks rank di antara tag div jika perlu, misal: No. 1 Indonesia -->
+            <div class="rank-text"></div>
           </div>
         </div>
 
         <!-- Kartu 2: Hirara Local -->
-        <div class="title-card" data-card-id="hirara-local" title="Klik untuk ganti foto | Double-klik teks untuk edit rank">
+        <div class="title-card">
           <div class="card-badge">Local</div>
-          <div class="card-placeholder">
-            <span>Klik Upload<br />Foto Hirara</span>
-          </div>
-          <img id="img-hirara-local" alt="Hirara Local" style="display: none" />
-          <div class="card-info">
-            <div class="hero-name">Hirara</div>
-            <div class="rank-text" data-rank-id="rank-hirara-local"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Frame Facecam Opsional (Kanan Bawah) -->
-    <div class="facecam-frame" id="facecamFrame">
-      <div class="facecam-label">FACECAM</div>
-    </div>
-
-    <!-- Bagian Bawah: Running Ticker & Branding FikzOfficial -->
-    <div class="bottom-section">
-      <div class="ticker-bar">
-        <div class="ticker-track" id="tickerTrack">
-          <div class="ticker-item">
-            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
-            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
-            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
-            MABAR? GIFT 1 MAWAR
-          </div>
-        </div>
-      </div>
-
-      <div class="branding-bar">
-        <div class="branding-left">
-          <div class="follow-cta">FOLLOW ME FOR MORE</div>
-          <div class="follow-pill">+ Follow</div>
-        </div>
-
-        <div class="branding-right">
-          <div class="hero-tag">MAIN: HIRARA • OBSIDIA</div>
-          <div class="account-name">FikzOfficial</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const stage = document.getElementById('overlayStage');
-    const controlBar = document.getElementById('controlBar');
-    const toggleBgBtn = document.getElementById('toggleBgBtn');
-    const toggleMarqueeBtn = document.getElementById('toggleMarqueeBtn');
-    const toggleCamBtn = document.getElementById('toggleCamBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const hideBarBtn = document.getElementById('hideBarBtn');
-    const tickerTrack = document.getElementById('tickerTrack');
-    const facecamFrame = document.getElementById('facecamFrame');
-    const imageUploader = document.getElementById('imageUploader');
-
-    let activeCardId = null;
-
-    // Auto-scale kanvas 1920x1080 agar pas di layar mana pun
-    function scaleStage() {
-      const scaleX = window.innerWidth / 1920;
-      const scaleY = window.innerHeight / 1080;
-      const scale = Math.min(scaleX, scaleY);
-      stage.style.transform = `scale(${scale})`;
-    }
-    window.addEventListener('resize', scaleStage);
-    scaleStage();
-
-    // Muat data gambar & teks tersimpan dari localStorage
-    function loadSavedData() {
-      ['obsidia-supreme', 'obsidia-local'].forEach((id) => {
-        const savedImg = localStorage.getItem('img_' + id);
-        if (savedImg) {
-          const imgEl = document.getElementById('img-' + id);
-          imgEl.src = savedImg;
-          imgEl.style.display = 'block';
-        }
-      });
-
-      document.querySelectorAll('.rank-text').forEach((el) => {
-        const savedText = localStorage.getItem(el.dataset.rankId);
-        if (savedText) el.textContent = savedText;
-      });
-    }
-    loadSavedData();
-
-    // Klik kartu untuk upload gambar
-    document.querySelectorAll('.title-card').forEach((card) => {
-      card.addEventListener('click', (e) => {
-        if (e.target.classList.contains('rank-text')) return;
-        activeCardId = card.dataset.cardId;
-        imageUploader.value = '';
-        imageUploader.click();
-      });
-    });
-
-    imageUploader.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file || !activeCardId) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const dataUrl = ev.target.result;
-        const imgEl = document.getElementById('img-' + activeCardId);
-        imgEl.src = dataUrl;
-        imgEl.style.display = 'block';
-        localStorage.setItem('img_' + activeCardId, dataUrl);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Double-klik teks ranking untuk mengedit
-    document.querySelectorAll('.rank-text').forEach((el) => {
-      el.addEventListener('dblclick', (e) => {
-        e.stopPropagation();
-        el.contentEditable = true;
-        el.focus();
-      });
-
-      el.addEventListener('blur', () => {
-        el.contentEditable = false;
-        localStorage.setItem(el.dataset.rankId, el.textContent.trim());
-      });
-
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          el.blur();
-        }
-      });
-    });
-
-    // Kontrol Toolbar
-    toggleBgBtn.addEventListener('click', () => {
-      document.body.classList.toggle('preview-bg');
-      const isPreview = document.body.classList.contains('preview-bg');
-      toggleBgBtn.textContent = `Background: ${isPreview ? 'Preview' : 'Transparan'}`;
-    });
-
-    toggleMarqueeBtn.addEventListener('click', () => {
-      tickerTrack.classList.toggle('paused');
-      const isPaused = tickerTrack.classList.contains('paused');
-      toggleMarqueeBtn.textContent = `Marquee: ${isPaused ? 'OFF' : 'ON'}`;
-    });
-
-    toggleCamBtn.addEventListener('click', () => {
-      facecamFrame.classList.toggle('hidden');
-      const isHidden = facecamFrame.classList.contains('hidden');
-      toggleCamBtn.textContent = `Facecam: ${isHidden ? 'OFF' : 'ON'}`;
-    });
-
-    resetBtn.addEventListener('click', () => {
-      ['obsidia-supreme', 'obsidia-local'].forEach((id) => {
-        localStorage.removeItem('img_' + id);
-        const imgEl = document.getElementById('img-' + id);
-        imgEl.src = '';
-        imgEl.style.display = 'none';
-      });
-    });
-
-    hideBarBtn.addEventListener('click', () => {
-      controlBar.classList.add('hidden');
-    });
-
-    // Tekan tombol H di keyboard untuk menampilkan/menyembunyikan toolbar
-    window.addEventListener('keydown', (e) => {
-      if (e.key.toLowerCase() === 'h' && document.activeElement.contentEditable !== 'true') {
-        controlBar.classList.toggle('hidden');
-      }
-    });
-  </script>
-</body>
-</html>
+          <!-- Pastikan nama file foto di GitHub sama dengan src di bawah ini -->
+          <img src="hirara.jpg" alt="Hirara Local" />
