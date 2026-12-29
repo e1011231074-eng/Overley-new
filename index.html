@@ -407,9 +407,19 @@
 .box-wl {
   bottom: 148px;
   left: 36px;
-  width: 340px;
-  padding: 0 36px;
+  width: 380px;
+  height: 62px;
+  padding-left: 36px;
+  padding-right: 95px; /* Menggeser L: lebih ke tengah supaya ada ruang untuk angkanya */
   justify-content: space-between;
+}
+
+.wl-text {
+  font-size: 32px; /* Ukuran huruf W: dan L: diperbesar */
+  font-weight: 900;
+  color: var(--accent-gold-light);
+  letter-spacing: 1.5px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .mini-track {
@@ -471,10 +481,10 @@
     </div>
 
     <!-- Kiri Atas: VIP END LIVE 25K -->
-<div class="custom-widget-box box-vip">
-  <div class="mini-track">
-    <span class="mini-text">VIP END LIVE 25K • VIP END LIVE 25K</span>
-  </div>
+<div class="custom-widget-box box-wl">
+  <span class="wl-text">W:</span>
+  <span class="wl-text">L:</span>
+</div>
 </div>
 
 <!-- Kanan Atas: JAM MAIN 13.00-22.00 -->
