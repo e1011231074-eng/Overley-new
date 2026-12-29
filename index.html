@@ -1,806 +1,608 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MLBB Overlay - FikzOfficial (Hirara & Obsidia)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Esports & Display Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Orbitron:wght@700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLBB Overlay - FikzOfficial (1920x1080)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
   <style>
     :root {
-      --bg-maroon-dark: #280404;
-      --bg-maroon: #4a0404;
-      --bg-crimson: #6d0b0b;
-      --accent-orange: #ff6b00;
-      --accent-amber: #ff9e00;
+      --bg-maroon: #3a0606;
+      --bg-maroon-dark: #240303;
+      --accent-orange: #ff5500;
       --accent-gold: #ffb703;
       --accent-gold-light: #ffd166;
       --tiktok-pink: #fe2c55;
+      --text-white: #ffffff;
     }
 
     * {
       box-sizing: border-box;
-      user-select: none;
-    }
-
-    html, body {
       margin: 0;
       padding: 0;
+    }
+
+    html,
+    body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: transparent;
+      background: transparent;
       font-family: 'Rajdhani', sans-serif;
-    }
-
-    /* Wrapper centers the fixed 1920x1080 stage and scales it cleanly for browser previews */
-    #viewport-wrapper {
-      width: 100vw;
-      height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      background: transparent;
-      transition: background 0.35s ease;
     }
 
-    #viewport-wrapper.preview-bg {
-      background:
-        radial-gradient(circle at 50% 50%, rgba(255, 107, 0, 0.14) 0%, rgba(18, 5, 5, 0.96) 72%),
-        linear-gradient(135deg, #0b0404 0%, #1c0707 50%, #0b0404 100%);
+    body.preview-bg {
+      background: radial-gradient(circle at center, #2b1810 0%, #110907 100%);
     }
 
-    /* EXACT 16:9 FULL HD (1920x1080) CANVAS */
+    /* Toolbar Kontrol Preview (Sembunyikan dengan tombol H saat Live) */
+    .control-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 5, 5, 0.9);
+      border: 1px solid rgba(255, 183, 3, 0.5);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.25s ease;
+    }
+
+    .control-bar.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .res-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--accent-gold-light);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      border: 1px solid rgba(255, 183, 3, 0.4);
+    }
+
+    .ctrl-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent-orange);
+      border-color: var(--accent-gold);
+    }
+
+    .ctrl-btn.danger:hover {
+      background: #c1121f;
+    }
+
+    /* Kanvas Tetap 1920 x 1080 (16:9 Full HD) */
     .overlay-stage {
       position: relative;
       width: 1920px;
       height: 1080px;
       flex-shrink: 0;
-      transform-origin: center center;
+      overflow: hidden;
       background: transparent;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      transform-origin: center center;
     }
 
-    /* Transparent Gameplay Area Hint (only visible in preview mode) */
-    .gameplay-hint {
+    /* === BAGIAN ATAS: 2 KARTU OBSIDIA === */
+    .top-section {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      pointer-events: none;
-      z-index: 0;
-      text-align: center;
-    }
-
-    #viewport-wrapper.preview-bg .gameplay-hint {
-      display: flex;
-    }
-
-    .font-orbitron { font-family: 'Orbitron', sans-serif; }
-    .font-chakra { font-family: 'Chakra Petch', sans-serif; }
-
-    /* ============================================================
-       TOP BANNER STRIP (~150px height) - Fiery Leaderboard Strip
-       ============================================================ */
-    .top-banner {
-      position: relative;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 152px;
-      background:
-        radial-gradient(circle at 15% 120%, rgba(255, 107, 0, 0.35), transparent 45%),
-        radial-gradient(circle at 85% 120%, rgba(255, 69, 0, 0.32), transparent 48%),
-        linear-gradient(180deg, #210303 0%, #4d0a04 65%, #7a1c03 100%);
-      border-bottom: 3px solid var(--accent-gold);
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.65),
-        0 3px 18px rgba(255, 158, 0, 0.45);
+      padding: 20px 0 18px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 38px;
-      z-index: 10;
-      overflow: hidden;
+      justify-content: center;
+      align-items: flex-start;
+      background: linear-gradient(
+        to bottom,
+        rgba(58, 6, 6, 0.88) 0%,
+        rgba(255, 85, 0, 0.22) 65%,
+        transparent 100%
+      );
     }
 
-    /* Subtle animated ember shimmer overlay */
-    .top-banner::before {
-      content: "";
+    .cards-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .title-card {
+      position: relative;
+      width: 195px;
+      height: 235px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(160deg, #4a0404 0%, #1c0202 100%);
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 18px rgba(255, 110, 0, 0.45), inset 0 0 12px rgba(255, 183, 3, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .title-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 26px rgba(255, 183, 3, 0.8);
+    }
+
+    .title-card img {
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(2px 2px at 12% 35%, #ffd166, transparent),
-        radial-gradient(2px 2px at 28% 72%, #ff9e00, transparent),
-        radial-gradient(3px 3px at 46% 24%, #ffb703, transparent),
-        radial-gradient(2px 2px at 63% 68%, #ff6b00, transparent),
-        radial-gradient(2px 2px at 78% 30%, #ffd166, transparent),
-        radial-gradient(3px 3px at 91% 62%, #ff9e00, transparent);
-      opacity: 0.65;
-      animation: emberFloat 5s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    @keyframes emberFloat {
-      0% { transform: translateY(4px) scale(1); opacity: 0.45; }
-      100% { transform: translateY(-6px) scale(1.03); opacity: 0.85; }
-    }
-
-    .title-text-gold {
-      background: linear-gradient(180deg, #ffffff 0%, #ffe899 45%, #ffb703 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(255, 158, 0, 0.45));
-    }
-
-    /* Leaderboard Shield / Card Style (Inspired by Reference) */
-    .leader-card {
-      position: relative;
-      width: 240px;
-      height: 124px;
-      border-radius: 10px 10px 26px 26px;
-      padding: 2.5px;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .leader-card:hover {
-      transform: translateY(-3px) scale(1.02);
-    }
-
-    /* Supreme / Global Gold-Purple Crest Card */
-    .leader-card.global {
-      background: linear-gradient(155deg, #ffd166 0%, #a855f7 48%, #ffb703 100%);
-      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35), 0 0 12px rgba(255, 183, 3, 0.35);
-    }
-
-    /* Local / City Crimson-Gold Card */
-    .leader-card.local {
-      background: linear-gradient(155deg, #ffb703 0%, #dc2626 52%, #ffd166 100%);
-      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4), 0 0 10px rgba(255, 183, 3, 0.28);
-    }
-
-    .leader-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 8px 8px 24px 24px;
-      background: linear-gradient(180deg, #1b0505 0%, #310909 55%, #160404 100%);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      padding: 8px 12px;
-      gap: 11px;
-    }
-
-    .hero-avatar-box {
-      position: relative;
-      width: 74px;
-      height: 92px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(255, 209, 102, 0.55);
-      background: radial-gradient(circle at 50% 30%, #7c1f08 0%, #2a0606 85%);
-      overflow: hidden;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hero-avatar-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
+      z-index: 1;
     }
 
-    .upload-overlay-hint {
+    .card-placeholder {
       position: absolute;
       inset: 0;
-      background: rgba(15, 2, 2, 0.78);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      font-size: 11px;
-      font-weight: 700;
-      color: #ffd166;
+      color: rgba(255, 209, 102, 0.65);
       text-align: center;
-      padding: 4px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      z-index: 0;
     }
 
-    .leader-card:hover .upload-overlay-hint {
-      opacity: 1;
+    .card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      padding: 2px 9px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #b51700, #ff5500);
+      border: 1px solid var(--accent-gold-light);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
 
-    .editable-text {
+    .card-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 3;
+      padding: 28px 8px 10px;
+      text-align: center;
+      background: linear-gradient(to top, rgba(20, 2, 2, 0.96) 55%, transparent 100%);
+    }
+
+    .hero-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .rank-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      margin-top: 2px;
       outline: none;
-      border-radius: 4px;
       cursor: text;
     }
 
-    .editable-text[contenteditable="true"] {
-      background: rgba(255, 183, 3, 0.18);
-      box-shadow: 0 0 0 1px #ffd166;
-      padding: 0 4px;
-      user-select: text;
+    .rank-text:focus {
+      background: rgba(255, 183, 3, 0.25);
+      border-radius: 4px;
     }
 
-    /* ============================================================
-       BOTTOM BAR AREA (~115px total height)
-       ============================================================ */
-    .bottom-area {
-      position: relative;
+    /* === FRAME FACECAM (OPSIONAL - KANAN BAWAH) === */
+    .facecam-frame {
+      position: absolute;
+      right: 36px;
+      bottom: 138px;
+      width: 360px;
+      height: 202px;
+      border: 3px solid var(--accent-gold);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      box-shadow: 0 0 22px rgba(255, 85, 0, 0.45), inset 0 0 14px rgba(255, 183, 3, 0.25);
+      pointer-events: none;
+    }
+
+    .facecam-frame.hidden {
+      display: none;
+    }
+
+    .facecam-label {
+      position: absolute;
+      top: -13px;
+      left: 16px;
+      background: linear-gradient(90deg, var(--bg-maroon), #8a1100);
+      border: 1.5px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* === BAGIAN BAWAH: RUNNING TICKER & BRANDING === */
+    .bottom-section {
+      position: absolute;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      z-index: 10;
       display: flex;
       flex-direction: column;
     }
 
-    /* Upper Thin Maroon Marquee / Ticker Strip */
-    .ticker-strip {
-      position: relative;
+    /* Pita Marquee Merah Marun */
+    .ticker-bar {
       width: 100%;
-      height: 36px;
-      background: linear-gradient(90deg, #320303 0%, #560707 50%, #320303 100%);
-      border-top: 2px solid rgba(255, 183, 3, 0.85);
-      border-bottom: 1.5px solid rgba(255, 107, 0, 0.6);
-      overflow: hidden;
+      height: 44px;
+      background: linear-gradient(90deg, #2b0303 0%, #5e0909 50%, #2b0303 100%);
+      border-top: 2px solid var(--accent-gold);
+      border-bottom: 2px solid var(--accent-orange);
       display: flex;
       align-items: center;
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      white-space: nowrap;
     }
 
     .ticker-track {
       display: flex;
       align-items: center;
-      white-space: nowrap;
-      will-change: transform;
-      animation: tickerScroll 22s linear infinite;
+      gap: 60px;
+      padding-left: 100%;
+      animation: marquee 22s linear infinite;
     }
 
     .ticker-track.paused {
       animation: none;
-      justify-content: center;
+      padding-left: 0;
       width: 100%;
+      justify-content: center;
     }
 
     .ticker-item {
-      display: inline-flex;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      display: flex;
       align-items: center;
       gap: 14px;
-      padding: 0 42px;
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #ffd166;
-      text-shadow: 0 0 10px rgba(255, 183, 3, 0.45);
     }
 
-    @keyframes tickerScroll {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
+    .ticker-item span.sep {
+      color: var(--accent-orange);
     }
 
-    /* Lower Main Branding Bar (~84px) */
+    @keyframes marquee {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* Branding Bar Bawah */
     .branding-bar {
-      position: relative;
       width: 100%;
-      height: 84px;
-      background:
-        radial-gradient(circle at 12% 50%, rgba(255, 107, 0, 0.35), transparent 36%),
-        radial-gradient(circle at 82% 50%, rgba(180, 20, 20, 0.42), transparent 40%),
-        linear-gradient(90deg, #160202 0%, #3a0606 42%, #240404 100%);
-      padding: 0 38px;
+      height: 78px;
+      padding: 0 42px;
+      background: linear-gradient(90deg, #1b0202 0%, #420707 40%, #2b0404 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(255, 209, 102, 0.25);
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
     }
 
-    /* "FOLLOW ME FOR MORE" Stacked Italic Esports Typography */
-    .follow-cta-text {
+    .branding-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .follow-cta {
       font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
       font-weight: 900;
       font-style: italic;
-      line-height: 0.92;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
       color: #ffffff;
-      text-shadow:
-        -2px 2px 0 #7f1d1d,
-        -4px 4px 0 #3a0606,
-        0 0 14px rgba(255, 158, 0, 0.55);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 0 #8a1100, 0 0 14px rgba(255, 85, 0, 0.65);
     }
 
-    .tiktok-follow-btn {
-      background: linear-gradient(135deg, #ff2a5f 0%, #fe2c55 55%, #e11d48 100%);
-      box-shadow: 0 0 18px rgba(254, 44, 85, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      animation: followPulse 2.2s ease-in-out infinite;
-    }
-
-    @keyframes followPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-
-    .live-dot {
-      box-shadow: 0 0 10px #ef4444, 0 0 20px #ef4444;
-      animation: liveBlink 1.4s ease-in-out infinite;
-    }
-
-    @keyframes liveBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    /* Optional Compact 16:9 Facecam Frame (Floating above bottom-right) */
-    #facecam-box {
-      position: absolute;
-      right: 36px;
-      bottom: 138px;
-      width: 310px;
-      height: 174px;
-      border-radius: 12px;
-      padding: 3px;
-      background: linear-gradient(135deg, #ffd166 0%, #ff6b00 50%, #991b1b 100%);
-      box-shadow: 0 0 24px rgba(255, 107, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.65);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 9;
-    }
-
-    #facecam-box.hidden-cam {
-      opacity: 0;
-      transform: scale(0.9);
-      pointer-events: none;
-    }
-
-    .facecam-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 9px;
-      background: transparent;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      padding: 6px;
-    }
-
-    /* Floating Preview Control Toolbar */
-    #preview-toolbar {
-      position: fixed;
-      top: 14px;
-      right: 16px;
-      z-index: 999;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      background: rgba(18, 4, 4, 0.92);
-      border: 1px solid rgba(255, 183, 3, 0.45);
-      backdrop-filter: blur(10px);
-      padding: 7px 12px;
+    .follow-pill {
+      background: var(--tiktok-pink);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 4px 20px;
       border-radius: 999px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 0 16px rgba(254, 44, 85, 0.6);
+      letter-spacing: 0.5px;
     }
 
-    #preview-toolbar.hidden-bar {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-10px);
+    .branding-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hero-tag {
+      padding: 5px 14px;
+      border-radius: 6px;
+      background: rgba(255, 183, 3, 0.14);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .account-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1px;
+      text-shadow: 0 0 12px rgba(255, 183, 3, 0.6);
     }
   </style>
 </head>
-<body>
+<body class="preview-bg">
+  <!-- Panel Kontrol Preview -->
+  <div class="control-bar" id="controlBar">
+    <span class="res-badge">1920 × 1080</span>
+    <button class="ctrl-btn" id="toggleBgBtn">Background: Preview</button>
+    <button class="ctrl-btn" id="toggleMarqueeBtn">Marquee: ON</button>
+    <button class="ctrl-btn" id="toggleCamBtn">Facecam: ON</button>
+    <button class="ctrl-btn danger" id="resetBtn">Reset Foto</button>
+    <button class="ctrl-btn" id="hideBarBtn">Sembunyikan (H)</button>
+  </div>
 
-  <!-- Hidden File Input for Uploading Custom Hero Portraits / Rank Badges -->
-  <input type="file" id="image-uploader" accept="image/*" class="hidden">
+  <!-- Input File Tersembunyi untuk Upload Foto Kartu -->
+  <input type="file" id="imageUploader" accept="image/*" style="display: none" />
 
-  <!-- Full Viewport Centering Wrapper -->
-  <div id="viewport-wrapper" class="preview-bg">
+  <!-- Kanvas Overlay 1920 x 1080 -->
+  <div class="overlay-stage" id="overlayStage">
+    <!-- Bagian Atas: 2 Kartu Obsidia Simetris di Tengah -->
+    <div class="top-section">
+      <div class="cards-container">
+        <!-- Kartu 1: Obsidia Supreme -->
+        <div class="title-card" data-card-id="obsidia-supreme" title="Klik untuk ganti foto | Double-klik teks untuk edit rank">
+          <div class="card-badge">Supreme</div>
+          <div class="card-placeholder">
+            <span>Klik Upload<br />Foto Obsidia</span>
+          </div>
+          <img id="img-obsidia-supreme" alt="Obsidia Supreme" style="display: none" />
+          <div class="card-info">
+            <div class="hero-name">Obsidia</div>
+            <div class="rank-text" data-rank-id="rank-obsidia-supreme">Global No. 12</div>
+          </div>
+        </div>
 
-    <!-- EXACT 1920x1080 FULL HD CANVAS -->
-    <div id="overlay-stage" class="overlay-stage">
-
-      <!-- Subtle Gameplay Placeholder (only visible when preview-bg is ON) -->
-      <div class="gameplay-hint">
-        <span class="font-orbitron text-4xl font-bold tracking-[0.22em] text-amber-500/20">
-          MLBB GAMEPLAY AREA
-        </span>
-        <span class="font-chakra text-xl tracking-[0.25em] text-white/20">
-          1920 × 1080 • TRANSPARAN DI TIKTOK LIVE STUDIO / OBS
-        </span>
+        <!-- Kartu 2: Obsidia Local -->
+        <div class="title-card" data-card-id="obsidia-local" title="Klik untuk ganti foto | Double-klik teks untuk edit rank">
+          <div class="card-badge">Local</div>
+          <div class="card-placeholder">
+            <span>Klik Upload<br />Foto Obsidia</span>
+          </div>
+          <img id="img-obsidia-local" alt="Obsidia Local" style="display: none" />
+          <div class="card-info">
+            <div class="hero-name">Obsidia</div>
+            <div class="rank-text" data-rank-id="rank-obsidia-local">Local No. 1</div>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <!-- ========================================================
-           TOP BANNER STRIP (~152px height)
-           ======================================================== -->
-      <header class="top-banner">
-        <!-- Left Header Title -->
-        <div class="relative z-10 flex flex-col justify-center pr-6">
-          <div class="flex items-center gap-2.5 mb-1">
-            <span class="w-8 h-[3px] bg-gradient-to-r from-amber-400 to-orange-500 rounded-full"></span>
-            <span class="font-chakra text-[15px] font-bold tracking-[0.26em] text-amber-300 uppercase">
-              FikzOfficial • Main Showcase
-            </span>
+    <!-- Frame Facecam Opsional (Kanan Bawah) -->
+    <div class="facecam-frame" id="facecamFrame">
+      <div class="facecam-label">FACECAM</div>
+    </div>
+
+    <!-- Bagian Bawah: Running Ticker & Branding FikzOfficial -->
+    <div class="bottom-section">
+      <div class="ticker-bar">
+        <div class="ticker-track" id="tickerTrack">
+          <div class="ticker-item">
+            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
+            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
+            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
+            MABAR? GIFT 1 MAWAR
           </div>
-          <h1 class="font-orbitron title-text-gold text-[34px] font-black leading-[1.08] tracking-wide uppercase">
-            Hirara &amp; Obsidia
-          </h1>
-          <div class="font-chakra text-[19px] font-bold tracking-[0.18em] text-orange-200/95 uppercase mt-0.5">
-            Leaderboard Title
-          </div>
-        </div>
-
-        <!-- Right: 4 Horizontal Leaderboard Title Cards -->
-        <div class="relative z-10 flex items-center gap-4">
-
-          <!-- CARD 1: Hirara Global -->
-          <div class="leader-card global" data-card-id="hirara-global" title="Klik untuk ganti gambar Hirara Global">
-            <div class="leader-card-inner">
-              <div class="hero-avatar-box">
-                <img id="img-hirara-global" class="hidden" alt="Hirara Global">
-                <div class="fallback-emblem flex flex-col items-center justify-center text-center p-1">
-                  <svg class="w-9 h-9 text-amber-300 drop-shadow-[0_0_8px_rgba(255,183,3,0.8)]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
-                  </svg>
-                  <span class="font-orbitron text-[10px] font-bold text-amber-200 mt-1">HIRARA</span>
-                </div>
-                <div class="upload-overlay-hint">
-                  <span>Ganti<br>Gambar</span>
-                </div>
-              </div>
-              <div class="flex flex-col justify-center leading-tight min-w-0">
-                <span class="inline-flex items-center w-max px-2 py-0.5 rounded bg-purple-600/45 border border-purple-400/60 font-chakra text-[11px] font-bold tracking-widest text-amber-200 uppercase mb-1">
-                  ★ Supreme
-                </span>
-                <span class="editable-text font-orbitron text-[17px] font-bold text-white truncate" title="Double-klik untuk edit">Hirara</span>
-                <span class="editable-text font-chakra text-[15px] font-bold text-amber-300 mt-0.5 truncate" title="Double-klik untuk edit">Global No. --</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 2: Hirara Local / City -->
-          <div class="leader-card local" data-card-id="hirara-local" title="Klik untuk ganti gambar Hirara Local">
-            <div class="leader-card-inner">
-              <div class="hero-avatar-box">
-                <img id="img-hirara-local" class="hidden" alt="Hirara Local">
-                <div class="fallback-emblem flex flex-col items-center justify-center text-center p-1">
-                  <svg class="w-9 h-9 text-red-400 drop-shadow-[0_0_8px_rgba(248,113,113,0.75)]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L4 6V12C4 16.5 7.4 20.6 12 22C16.6 20.6 20 16.5 20 12V6L12 2ZM12 6.2L17 8.7V12C17 15.1 14.9 18 12 19.2C9.1 18 7 15.1 7 12V8.7L12 6.2Z"/>
-                  </svg>
-                  <span class="font-orbitron text-[10px] font-bold text-red-200 mt-1">HIRARA</span>
-                </div>
-                <div class="upload-overlay-hint">
-                  <span>Ganti<br>Gambar</span>
-                </div>
-              </div>
-              <div class="flex flex-col justify-center leading-tight min-w-0">
-                <span class="inline-flex items-center w-max px-2 py-0.5 rounded bg-red-700/50 border border-amber-400/55 font-chakra text-[11px] font-bold tracking-widest text-amber-200 uppercase mb-1">
-                  ◆ Local
-                </span>
-                <span class="editable-text font-orbitron text-[17px] font-bold text-white truncate" title="Double-klik untuk edit">Hirara</span>
-                <span class="editable-text font-chakra text-[15px] font-bold text-amber-300 mt-0.5 truncate" title="Double-klik untuk edit">City No. --</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 3: Obsidia Global -->
-          <div class="leader-card global" data-card-id="obsidia-global" title="Klik untuk ganti gambar Obsidia Global">
-            <div class="leader-card-inner">
-              <div class="hero-avatar-box">
-                <img id="img-obsidia-global" class="hidden" alt="Obsidia Global">
-                <div class="fallback-emblem flex flex-col items-center justify-center text-center p-1">
-                  <svg class="w-9 h-9 text-purple-300 drop-shadow-[0_0_8px_rgba(192,132,252,0.8)]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
-                  </svg>
-                  <span class="font-orbitron text-[10px] font-bold text-purple-200 mt-1">OBSIDIA</span>
-                </div>
-                <div class="upload-overlay-hint">
-                  <span>Ganti<br>Gambar</span>
-                </div>
-              </div>
-              <div class="flex flex-col justify-center leading-tight min-w-0">
-                <span class="inline-flex items-center w-max px-2 py-0.5 rounded bg-purple-600/45 border border-purple-400/60 font-chakra text-[11px] font-bold tracking-widest text-amber-200 uppercase mb-1">
-                  ★ Supreme
-                </span>
-                <span class="editable-text font-orbitron text-[17px] font-bold text-white truncate" title="Double-klik untuk edit">Obsidia</span>
-                <span class="editable-text font-chakra text-[15px] font-bold text-amber-300 mt-0.5 truncate" title="Double-klik untuk edit">Global No. --</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 4: Obsidia Local / City -->
-          <div class="leader-card local" data-card-id="obsidia-local" title="Klik untuk ganti gambar Obsidia Local">
-            <div class="leader-card-inner">
-              <div class="hero-avatar-box">
-                <img id="img-obsidia-local" class="hidden" alt="Obsidia Local">
-                <div class="fallback-emblem flex flex-col items-center justify-center text-center p-1">
-                  <svg class="w-9 h-9 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.75)]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L4 6V12C4 16.5 7.4 20.6 12 22C16.6 20.6 20 16.5 20 12V6L12 2ZM12 6.2L17 8.7V12C17 15.1 14.9 18 12 19.2C9.1 18 7 15.1 7 12V8.7L12 6.2Z"/>
-                  </svg>
-                  <span class="font-orbitron text-[10px] font-bold text-amber-200 mt-1">OBSIDIA</span>
-                </div>
-                <div class="upload-overlay-hint">
-                  <span>Ganti<br>Gambar</span>
-                </div>
-              </div>
-              <div class="flex flex-col justify-center leading-tight min-w-0">
-                <span class="inline-flex items-center w-max px-2 py-0.5 rounded bg-red-700/50 border border-amber-400/55 font-chakra text-[11px] font-bold tracking-widest text-amber-200 uppercase mb-1">
-                  ◆ Local
-                </span>
-                <span class="editable-text font-orbitron text-[17px] font-bold text-white truncate" title="Double-klik untuk edit">Obsidia</span>
-                <span class="editable-text font-chakra text-[15px] font-bold text-amber-300 mt-0.5 truncate" title="Double-klik untuk edit">City No. --</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </header>
-
-      <!-- OPTIONAL COMPACT 16:9 FACECAM FRAME -->
-      <div id="facecam-box" class="hidden-cam">
-        <div class="facecam-inner">
-          <span class="px-2.5 py-0.5 rounded bg-black/80 border border-amber-400/60 font-orbitron text-[11px] font-bold tracking-widest text-amber-300">
-            FACECAM
-          </span>
         </div>
       </div>
 
-      <!-- ========================================================
-           BOTTOM BAR AREA (~120px total height)
-           ======================================================== -->
-      <footer class="bottom-area">
-
-        <!-- Upper Thin Maroon Marquee / Ticker Strip -->
-        <div class="ticker-strip">
-          <div id="ticker-track" class="ticker-track">
-            <!-- Repeated smoothly for seamless loop -->
-            <span class="ticker-item">🌹 MABAR? GIFT 1 MAWAR <span class="text-red-400">•</span> FIKZOFFICIAL <span class="text-red-400">•</span> MAIN HIRARA &amp; OBSIDIA</span>
-            <span class="ticker-item">🌹 MABAR? GIFT 1 MAWAR <span class="text-red-400">•</span> FIKZOFFICIAL <span class="text-red-400">•</span> MAIN HIRARA &amp; OBSIDIA</span>
-            <span class="ticker-item">🌹 MABAR? GIFT 1 MAWAR <span class="text-red-400">•</span> FIKZOFFICIAL <span class="text-red-400">•</span> MAIN HIRARA &amp; OBSIDIA</span>
-            <span class="ticker-item">🌹 MABAR? GIFT 1 MAWAR <span class="text-red-400">•</span> FIKZOFFICIAL <span class="text-red-400">•</span> MAIN HIRARA &amp; OBSIDIA</span>
-          </div>
+      <div class="branding-bar">
+        <div class="branding-left">
+          <div class="follow-cta">FOLLOW ME FOR MORE</div>
+          <div class="follow-pill">+ Follow</div>
         </div>
 
-        <!-- Lower Main Branding Bar -->
-        <div class="branding-bar">
-          <!-- Left Side: Stacked "FOLLOW ME FOR MORE" + TikTok Follow Pill -->
-          <div class="flex items-center gap-6">
-            <div class="follow-cta-text text-[28px]">
-              FOLLOW ME<br>FOR MORE
-            </div>
-            <div class="tiktok-follow-btn px-6 py-2 rounded-full flex items-center gap-2 border border-white/30">
-              <span class="font-chakra text-[20px] font-bold tracking-wide text-white uppercase">
-                + Follow
-              </span>
-            </div>
-          </div>
-
-          <!-- Center-Right: Streamer Name "FikzOfficial" & Hero Tags -->
-          <div class="flex items-center gap-8">
-            <!-- Live Badge + Handle -->
-            <div class="flex items-center gap-4">
-              <div class="flex items-center gap-2 px-3 py-1 rounded bg-red-600/25 border border-red-500/60">
-                <span class="w-3 h-3 rounded-full bg-red-500 live-dot"></span>
-                <span class="font-orbitron text-[13px] font-bold tracking-widest text-red-400">LIVE</span>
-              </div>
-              <div class="flex flex-col leading-none">
-                <span class="font-orbitron text-[30px] font-black tracking-wider text-white drop-shadow-[0_0_12px_rgba(255,183,3,0.45)]">
-                  FikzOfficial
-                </span>
-                <span class="font-chakra text-[15px] font-bold tracking-[0.18em] text-amber-300/95 mt-1">
-                  @FikzOfficial
-                </span>
-              </div>
-            </div>
-
-            <!-- Divider -->
-            <div class="w-[2px] h-11 bg-gradient-to-b from-transparent via-amber-400 to-transparent"></div>
-
-            <!-- Main Hero Badges -->
-            <div class="flex flex-col items-end leading-none">
-              <span class="font-chakra text-[12px] font-bold tracking-[0.26em] text-orange-300 uppercase mb-1.5">
-                Main Hero
-              </span>
-              <div class="flex items-center gap-2.5">
-                <span class="px-3 py-1 rounded bg-amber-500/20 border border-amber-400/65 font-orbitron text-[14px] font-bold text-amber-200 tracking-wide">
-                  HIRARA
-                </span>
-                <span class="text-amber-500 font-bold">|</span>
-                <span class="px-3 py-1 rounded bg-red-600/25 border border-red-400/65 font-orbitron text-[14px] font-bold text-red-100 tracking-wide">
-                  OBSIDIA
-                </span>
-              </div>
-            </div>
-          </div>
+        <div class="branding-right">
+          <div class="hero-tag">MAIN: HIRARA • OBSIDIA</div>
+          <div class="account-name">FikzOfficial</div>
         </div>
-      </footer>
-
+      </div>
     </div>
   </div>
 
-  <!-- FLOATING PREVIEW CONTROL TOOLBAR -->
-  <div id="preview-toolbar">
-    <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 font-orbitron text-[11px] font-bold text-amber-300">
-      1920×1080
-    </span>
-
-    <button id="btn-bg" type="button" class="px-3 py-1 rounded-full bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/45 font-chakra text-[12px] font-bold text-orange-200 transition cursor-pointer">
-      BG: Preview
-    </button>
-
-    <button id="btn-marquee" type="button" class="px-3 py-1 rounded-full bg-red-500/20 hover:bg-red-500/35 border border-red-400/45 font-chakra text-[12px] font-bold text-red-200 transition cursor-pointer">
-      Marquee: ON
-    </button>
-
-    <button id="btn-cam" type="button" class="px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 font-chakra text-[12px] font-bold text-amber-200 transition cursor-pointer">
-      Cam: OFF
-    </button>
-
-    <button id="btn-reset-img" type="button" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 font-chakra text-[12px] font-bold text-white transition cursor-pointer">
-      Reset Gambar
-    </button>
-
-    <span class="hidden xl:inline font-chakra text-[11px] text-amber-200/75 px-1">
-      Klik kartu = ganti gambar • Double-klik teks = edit
-    </span>
-
-    <button id="btn-hide" type="button" class="px-3 py-1 rounded-full bg-rose-600/80 hover:bg-rose-600 border border-rose-300/60 font-chakra text-[12px] font-bold text-white transition cursor-pointer">
-      Sembunyikan (H)
-    </button>
-  </div>
-
   <script>
-    (function () {
-      const stage = document.getElementById('overlay-stage');
-      const wrapper = document.getElementById('viewport-wrapper');
-      const toolbar = document.getElementById('preview-toolbar');
-      const tickerTrack = document.getElementById('ticker-track');
-      const facecamBox = document.getElementById('facecam-box');
-      const fileInput = document.getElementById('image-uploader');
+    const stage = document.getElementById('overlayStage');
+    const controlBar = document.getElementById('controlBar');
+    const toggleBgBtn = document.getElementById('toggleBgBtn');
+    const toggleMarqueeBtn = document.getElementById('toggleMarqueeBtn');
+    const toggleCamBtn = document.getElementById('toggleCamBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const hideBarBtn = document.getElementById('hideBarBtn');
+    const tickerTrack = document.getElementById('tickerTrack');
+    const facecamFrame = document.getElementById('facecamFrame');
+    const imageUploader = document.getElementById('imageUploader');
 
-      const btnBg = document.getElementById('btn-bg');
-      const btnMarquee = document.getElementById('btn-marquee');
-      const btnCam = document.getElementById('btn-cam');
-      const btnResetImg = document.getElementById('btn-reset-img');
-      const btnHide = document.getElementById('btn-hide');
+    let activeCardId = null;
 
-      let activeCardId = null;
-      let isPreviewBg = true;
-      let isMarqueeOn = true;
-      let isCamOn = false;
-      let isToolbarHidden = false;
+    // Auto-scale kanvas 1920x1080 agar pas di layar mana pun
+    function scaleStage() {
+      const scaleX = window.innerWidth / 1920;
+      const scaleY = window.innerHeight / 1080;
+      const scale = Math.min(scaleX, scaleY);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', scaleStage);
+    scaleStage();
 
-      // Auto-scale the exact 1920x1080 canvas to fit any browser viewport
-      function scaleStage() {
-        const scaleX = window.innerWidth / 1920;
-        const scaleY = window.innerHeight / 1080;
-        const scale = Math.min(scaleX, scaleY);
-        stage.style.transform = `scale(${scale})`;
-      }
-
-      window.addEventListener('resize', scaleStage);
-      window.addEventListener('load', scaleStage);
-      scaleStage();
-
-      // Toggle Dark Gameplay Preview Background vs True Transparency
-      btnBg.addEventListener('click', () => {
-        isPreviewBg = !isPreviewBg;
-        wrapper.classList.toggle('preview-bg', isPreviewBg);
-        btnBg.textContent = isPreviewBg ? 'BG: Preview' : 'BG: Transparan';
-      });
-
-      // Toggle Marquee Scrolling Animation vs Static Text
-      btnMarquee.addEventListener('click', () => {
-        isMarqueeOn = !isMarqueeOn;
-        tickerTrack.classList.toggle('paused', !isMarqueeOn);
-        btnMarquee.textContent = isMarqueeOn ? 'Marquee: ON' : 'Marquee: Statis';
-      });
-
-      // Toggle Optional 16:9 Facecam Frame
-      btnCam.addEventListener('click', () => {
-        isCamOn = !isCamOn;
-        facecamBox.classList.toggle('hidden-cam', !isCamOn);
-        btnCam.textContent = isCamOn ? 'Cam: ON' : 'Cam: OFF';
-      });
-
-      // Hide / Show Control Toolbar (Press 'H')
-      function toggleToolbar(forceHide) {
-        isToolbarHidden = typeof forceHide === 'boolean' ? forceHide : !isToolbarHidden;
-        toolbar.classList.toggle('hidden-bar', isToolbarHidden);
-      }
-
-      btnHide.addEventListener('click', () => toggleToolbar(true));
-
-      window.addEventListener('keydown', (e) => {
-        // Avoid hiding while user is typing inside an editable label
-        if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true') {
-          return;
-        }
-        if (e.key.toLowerCase() === 'h') {
-          toggleToolbar();
+    // Muat data gambar & teks tersimpan dari localStorage
+    function loadSavedData() {
+      ['obsidia-supreme', 'obsidia-local'].forEach((id) => {
+        const savedImg = localStorage.getItem('img_' + id);
+        if (savedImg) {
+          const imgEl = document.getElementById('img-' + id);
+          imgEl.src = savedImg;
+          imgEl.style.display = 'block';
         }
       });
 
-      // Leaderboard Card Image Upload Logic
-      document.querySelectorAll('.leader-card').forEach((card) => {
-        card.addEventListener('click', (e) => {
-          // Do not trigger file picker when clicking/editing text labels
-          if (e.target.classList.contains('editable-text')) return;
-          activeCardId = card.dataset.cardId;
-          fileInput.value = '';
-          fileInput.click();
-        });
+      document.querySelectorAll('.rank-text').forEach((el) => {
+        const savedText = localStorage.getItem(el.dataset.rankId);
+        if (savedText) el.textContent = savedText;
+      });
+    }
+    loadSavedData();
+
+    // Klik kartu untuk upload gambar
+    document.querySelectorAll('.title-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.classList.contains('rank-text')) return;
+        activeCardId = card.dataset.cardId;
+        imageUploader.value = '';
+        imageUploader.click();
+      });
+    });
+
+    imageUploader.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeCardId) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const imgEl = document.getElementById('img-' + activeCardId);
+        imgEl.src = dataUrl;
+        imgEl.style.display = 'block';
+        localStorage.setItem('img_' + activeCardId, dataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Double-klik teks ranking untuk mengedit
+    document.querySelectorAll('.rank-text').forEach((el) => {
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        el.contentEditable = true;
+        el.focus();
       });
 
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file || !activeCardId) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = document.getElementById(`img-${activeCardId}`);
-          const card = document.querySelector(`.leader-card[data-card-id="${activeCardId}"]`);
-          const fallback = card.querySelector('.fallback-emblem');
-          img.src = event.target.result;
-          img.classList.remove('hidden');
-          if (fallback) fallback.classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
+      el.addEventListener('blur', () => {
+        el.contentEditable = false;
+        localStorage.setItem(el.dataset.rankId, el.textContent.trim());
       });
 
-      // Reset all uploaded card images back to stylized hero emblems
-      btnResetImg.addEventListener('click', () => {
-        document.querySelectorAll('.leader-card').forEach((card) => {
-          const id = card.dataset.cardId;
-          const img = document.getElementById(`img-${id}`);
-          const fallback = card.querySelector('.fallback-emblem');
-          if (img) {
-            img.src = '';
-            img.classList.add('hidden');
-          }
-          if (fallback) fallback.classList.remove('hidden');
-        });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          el.blur();
+        }
       });
+    });
 
-      // Double-click any card title or rank text to edit inline
-      document.querySelectorAll('.editable-text').forEach((el) => {
-        el.addEventListener('dblclick', (e) => {
-          e.stopPropagation();
-          el.setAttribute('contenteditable', 'true');
-          el.focus();
-        });
-        el.addEventListener('blur', () => {
-          el.setAttribute('contenteditable', 'false');
-        });
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            el.blur();
-          }
-        });
+    // Kontrol Toolbar
+    toggleBgBtn.addEventListener('click', () => {
+      document.body.classList.toggle('preview-bg');
+      const isPreview = document.body.classList.contains('preview-bg');
+      toggleBgBtn.textContent = `Background: ${isPreview ? 'Preview' : 'Transparan'}`;
+    });
+
+    toggleMarqueeBtn.addEventListener('click', () => {
+      tickerTrack.classList.toggle('paused');
+      const isPaused = tickerTrack.classList.contains('paused');
+      toggleMarqueeBtn.textContent = `Marquee: ${isPaused ? 'OFF' : 'ON'}`;
+    });
+
+    toggleCamBtn.addEventListener('click', () => {
+      facecamFrame.classList.toggle('hidden');
+      const isHidden = facecamFrame.classList.contains('hidden');
+      toggleCamBtn.textContent = `Facecam: ${isHidden ? 'OFF' : 'ON'}`;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      ['obsidia-supreme', 'obsidia-local'].forEach((id) => {
+        localStorage.removeItem('img_' + id);
+        const imgEl = document.getElementById('img-' + id);
+        imgEl.src = '';
+        imgEl.style.display = 'none';
       });
-    })();
+    });
+
+    hideBarBtn.addEventListener('click', () => {
+      controlBar.classList.add('hidden');
+    });
+
+    // Tekan tombol H di keyboard untuk menampilkan/menyembunyikan toolbar
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'h' && document.activeElement.contentEditable !== 'true') {
+        controlBar.classList.toggle('hidden');
+      }
+    });
   </script>
 </body>
 </html>
