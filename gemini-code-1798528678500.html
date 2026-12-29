@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLBB Overlay - FikzOfficial (1920x1080)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-maroon: #3a0606;
+      --bg-maroon-dark: #240303;
+      --accent-orange: #ff5500;
+      --accent-gold: #ffb703;
+      --accent-gold-light: #ffd166;
+      --tiktok-pink: #fe2c55;
+      --text-white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Rajdhani', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.preview-bg {
+      background: radial-gradient(circle at center, #2b1810 0%, #110907 100%);
+    }
+
+    /* Toolbar Kontrol Preview (Sembunyikan dengan tombol H saat Live) */
+    .control-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 5, 5, 0.9);
+      border: 1px solid rgba(255, 183, 3, 0.5);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.25s ease;
+    }
+
+    .control-bar.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .res-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--accent-gold-light);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      border: 1px solid rgba(255, 183, 3, 0.4);
+    }
+
+    .ctrl-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent-orange);
+      border-color: var(--accent-gold);
+    }
+
+    .ctrl-btn.danger:hover {
+      background: #c1121f;
+    }
+
+    /* Kanvas Tetap 1920 x 1080 (16:9 Full HD) */
+    .overlay-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: transparent;
+      transform-origin: center center;
+    }
+
+    /* === BAGIAN ATAS: 2 KARTU OBSIDIA === */
+    .top-section {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 0 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: linear-gradient(
+        to bottom,
+        rgba(58, 6, 6, 0.88) 0%,
+        rgba(255, 85, 0, 0.22) 65%,
+        transparent 100%
+      );
+    }
+
+    .cards-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .title-card {
+      position: relative;
+      width: 195px;
+      height: 235px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(160deg, #4a0404 0%, #1c0202 100%);
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 18px rgba(255, 110, 0, 0.45), inset 0 0 12px rgba(255, 183, 3, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .title-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 26px rgba(255, 183, 3, 0.8);
+    }
+
+    .title-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .card-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 209, 102, 0.65);
+      text-align: center;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      z-index: 0;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      padding: 2px 9px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #b51700, #ff5500);
+      border: 1px solid var(--accent-gold-light);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .card-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 3;
+      padding: 28px 8px 10px;
+      text-align: center;
+      background: linear-gradient(to top, rgba(20, 2, 2, 0.96) 55%, transparent 100%);
+    }
+
+    .hero-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .rank-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      margin-top: 2px;
+      outline: none;
+      cursor: text;
+    }
+
+    .rank-text:focus {
+      background: rgba(255, 183, 3, 0.25);
+      border-radius: 4px;
+    }
+
+    /* === FRAME FACECAM (OPSIONAL - KANAN BAWAH) === */
+    .facecam-frame {
+      position: absolute;
+      right: 36px;
+      bottom: 138px;
+      width: 360px;
+      height: 202px;
+      border: 3px solid var(--accent-gold);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      box-shadow: 0 0 22px rgba(255, 85, 0, 0.45), inset 0 0 14px rgba(255, 183, 3, 0.25);
+      pointer-events: none;
+    }
+
+    .facecam-frame.hidden {
+      display: none;
+    }
+
+    .facecam-label {
+      position: absolute;
+      top: -13px;
+      left: 16px;
+      background: linear-gradient(90deg, var(--bg-maroon), #8a1100);
+      border: 1.5px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* === BAGIAN BAWAH: RUNNING TICKER & BRANDING === */
+    .bottom-section {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Pita Marquee Merah Marun */
+    .ticker-bar {
+      width: 100%;
+      height: 44px;
+      background: linear-gradient(90deg, #2b0303 0%, #5e0909 50%, #2b0303 100%);
+      border-top: 2px solid var(--accent-gold);
+      border-bottom: 2px solid var(--accent-orange);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      padding-left: 100%;
+      animation: marquee 22s linear infinite;
+    }
+
+    .ticker-track.paused {
+      animation: none;
+      padding-left: 0;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .ticker-item {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ticker-item span.sep {
+      color: var(--accent-orange);
+    }
+
+    @keyframes marquee {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* Branding Bar Bawah */
+    .branding-bar {
+      width: 100%;
+      height: 78px;
+      padding: 0 42px;
+      background: linear-gradient(90deg, #1b0202 0%, #420707 40%, #2b0404 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .branding-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .follow-cta {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 0 #8a1100, 0 0 14px rgba(255, 85, 0, 0.65);
+    }
+
+    .follow-pill {
+      background: var(--tiktok-pink);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 4px 20px;
+      border-radius: 999px;
+      box-shadow: 0 0 16px rgba(254, 44, 85, 0.6);
+      letter-spacing: 0.5px;
+    }
+
+    .branding-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hero-tag {
+      padding: 5px 14px;
+      border-radius: 6px;
+      background: rgba(255, 183, 3, 0.14);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .account-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1px;
+      text-shadow: 0 0 12px rgba(255, 183, 3, 0.6);
+    }
+  </style>
+</head>
+<body class="preview-bg">
+  <!-- Panel Kontrol Preview -->
+  <div class="control-bar" id="controlBar">
+    <span class="res-badge">1920 × 1080</span>
+    <button class="ctrl-btn" id="toggleBgBtn">Background: Preview</button>
+    <button class="ctrl-btn" id="toggleMarqueeBtn">Marquee: ON</button>
+    <button class="ctrl-btn" id="toggleCamBtn">Facecam: ON</button>
+    <button class="ctrl-btn danger" id="resetBtn">Reset Foto</button>
+    <button class="ctrl-btn" id="hideBarBtn">Sembunyikan (H)</button>
+  </div>
+
+  <!-- Input File Tersembunyi untuk Upload Foto Kartu -->
+  <input type="file" id="imageUploader" accept="image/*" style="display: none" />
+
+  <!-- Kanvas Overlay 1920 x 1080 -->
+  <div class="overlay-stage" id="overlayStage">
+    <!-- Bagian Atas: 2 Kartu Obsidia Simetris di Tengah -->
+    <div class="top-section">
+      <div class="cards-container">
+        <!-- Kartu 1: Obsidia Supreme -->
+        <div class="title-card" data-card-id="obsidia-supreme" title="Klik untuk ganti foto | Double-klik teks untuk edit rank">
+          <div class="card-badge">Supreme</div>
+          <div class="card-placeholder">
+            <span>Klik Upload<br />Foto Obsidia</span>
+          </div>
+          <img id="img-obsidia-supreme" alt="Obsidia Supreme" style="display: none" />
+          <div class="card-info">
+            <div class="hero-name">Obsidia</div>
+            <div class="rank-text" data-rank-id="rank-obsidia-supreme">Global No. 12</div>
+          </div>
+        </div>
+
+        <!-- Kartu 2: Obsidia Local -->
+        <div class="title-card" data-card-id="obsidia-local" title="Klik untuk ganti foto | Double-klik teks untuk edit rank">
+          <div class="card-badge">Local</div>
+          <div class="card-placeholder">
+            <span>Klik Upload<br />Foto Obsidia</span>
+          </div>
+          <img id="img-obsidia-local" alt="Obsidia Local" style="display: none" />
+          <div class="card-info">
+            <div class="hero-name">Obsidia</div>
+            <div class="rank-text" data-rank-id="rank-obsidia-local">Local No. 1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame Facecam Opsional (Kanan Bawah) -->
+    <div class="facecam-frame" id="facecamFrame">
+      <div class="facecam-label">FACECAM</div>
+    </div>
+
+    <!-- Bagian Bawah: Running Ticker & Branding FikzOfficial -->
+    <div class="bottom-section">
+      <div class="ticker-bar">
+        <div class="ticker-track" id="tickerTrack">
+          <div class="ticker-item">
+            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
+            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
+            MABAR? GIFT 1 MAWAR <span class="sep">•</span>
+            MABAR? GIFT 1 MAWAR
+          </div>
+        </div>
+      </div>
+
+      <div class="branding-bar">
+        <div class="branding-left">
+          <div class="follow-cta">FOLLOW ME FOR MORE</div>
+          <div class="follow-pill">+ Follow</div>
+        </div>
+
+        <div class="branding-right">
+          <div class="hero-tag">MAIN: HIRARA • OBSIDIA</div>
+          <div class="account-name">FikzOfficial</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('overlayStage');
+    const controlBar = document.getElementById('controlBar');
+    const toggleBgBtn = document.getElementById('toggleBgBtn');
+    const toggleMarqueeBtn = document.getElementById('toggleMarqueeBtn');
+    const toggleCamBtn = document.getElementById('toggleCamBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const hideBarBtn = document.getElementById('hideBarBtn');
+    const tickerTrack = document.getElementById('tickerTrack');
+    const facecamFrame = document.getElementById('facecamFrame');
+    const imageUploader = document.getElementById('imageUploader');
+
+    let activeCardId = null;
+
+    // Auto-scale kanvas 1920x1080 agar pas di layar mana pun
+    function scaleStage() {
+      const scaleX = window.innerWidth / 1920;
+      const scaleY = window.innerHeight / 1080;
+      const scale = Math.min(scaleX, scaleY);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', scaleStage);
+    scaleStage();
+
+    // Muat data gambar & teks tersimpan dari localStorage
+    function loadSavedData() {
+      ['obsidia-supreme', 'obsidia-local'].forEach((id) => {
+        const savedImg = localStorage.getItem('img_' + id);
+        if (savedImg) {
+          const imgEl = document.getElementById('img-' + id);
+          imgEl.src = savedImg;
+          imgEl.style.display = 'block';
+        }
+      });
+
+      document.querySelectorAll('.rank-text').forEach((el) => {
+        const savedText = localStorage.getItem(el.dataset.rankId);
+        if (savedText) el.textContent = savedText;
+      });
+    }
+    loadSavedData();
+
+    // Klik kartu untuk upload gambar
+    document.querySelectorAll('.title-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.classList.contains('rank-text')) return;
+        activeCardId = card.dataset.cardId;
+        imageUploader.value = '';
+        imageUploader.click();
+      });
+    });
+
+    imageUploader.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeCardId) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const imgEl = document.getElementById('img-' + activeCardId);
+        imgEl.src = dataUrl;
+        imgEl.style.display = 'block';
+        localStorage.setItem('img_' + activeCardId, dataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Double-klik teks ranking untuk mengedit
+    document.querySelectorAll('.rank-text').forEach((el) => {
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        el.contentEditable = true;
+        el.focus();
+      });
+
+      el.addEventListener('blur', () => {
+        el.contentEditable = false;
+        localStorage.setItem(el.dataset.rankId, el.textContent.trim());
+      });
+
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          el.blur();
+        }
+      });
+    });
+
+    // Kontrol Toolbar
+    toggleBgBtn.addEventListener('click', () => {
+      document.body.classList.toggle('preview-bg');
+      const isPreview = document.body.classList.contains('preview-bg');
+      toggleBgBtn.textContent = `Background: ${isPreview ? 'Preview' : 'Transparan'}`;
+    });
+
+    toggleMarqueeBtn.addEventListener('click', () => {
+      tickerTrack.classList.toggle('paused');
+      const isPaused = tickerTrack.classList.contains('paused');
+      toggleMarqueeBtn.textContent = `Marquee: ${isPaused ? 'OFF' : 'ON'}`;
+    });
+
+    toggleCamBtn.addEventListener('click', () => {
+      facecamFrame.classList.toggle('hidden');
+      const isHidden = facecamFrame.classList.contains('hidden');
+      toggleCamBtn.textContent = `Facecam: ${isHidden ? 'OFF' : 'ON'}`;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      ['obsidia-supreme', 'obsidia-local'].forEach((id) => {
+        localStorage.removeItem('img_' + id);
+        const imgEl = document.getElementById('img-' + id);
+        imgEl.src = '';
+        imgEl.style.display = 'none';
+      });
+    });
+
+    hideBarBtn.addEventListener('click', () => {
+      controlBar.classList.add('hidden');
+    });
+
+    // Tekan tombol H di keyboard untuk menampilkan/menyembunyikan toolbar
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'h' && document.activeElement.contentEditable !== 'true') {
+        controlBar.classList.toggle('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
