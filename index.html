@@ -374,6 +374,57 @@
       letter-spacing: 1px;
       text-shadow: 0 0 12px rgba(255, 183, 3, 0.6);
     }
+    /* === KOTAK OVERLAY TAMBAHAN BERGERAK === */
+.custom-widget-box {
+  position: absolute;
+  height: 54px;
+  background: linear-gradient(90deg, #2b0303 0%, #5e0909 50%, #2b0303 100%);
+  border: 2px solid var(--accent-gold);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(255, 85, 0, 0.3);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+/* Kiri Atas: VIP END LIVE 25K */
+.box-vip {
+  top: 28px;
+  left: 36px;
+  width: 620px;
+}
+
+/* Kanan Atas: JAM MAIN 13.00-22.00 */
+.box-jam {
+  top: 28px;
+  right: 36px;
+  width: 440px;
+}
+
+/* Kiri Bawah: W: L: */
+.box-wl {
+  bottom: 148px;
+  left: 36px;
+  width: 340px;
+}
+
+.mini-track {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-left: 100%;
+  animation: marquee 12s linear infinite;
+}
+
+.mini-text {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--accent-gold-light);
+  letter-spacing: 1.5px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
   </style>
 </head>
 <body>
@@ -417,6 +468,26 @@
       </div>
     </div>
 
+    <!-- Kiri Atas: VIP END LIVE 25K -->
+<div class="custom-widget-box box-vip">
+  <div class="mini-track">
+    <span class="mini-text">VIP END LIVE 25K • VIP END LIVE 25K</span>
+  </div>
+</div>
+
+<!-- Kanan Atas: JAM MAIN 13.00-22.00 -->
+<div class="custom-widget-box box-jam">
+  <div class="mini-track">
+    <span class="mini-text">JAM MAIN 13.00-22.00 • JAM MAIN 13.00-22.00</span>
+  </div>
+</div>
+
+<!-- Kiri Bawah: W: L: -->
+<div class="custom-widget-box box-wl">
+  <div class="mini-track">
+    <span class="mini-text">W: 0 &nbsp;|&nbsp; L: 0 • W: 0 &nbsp;|&nbsp; L: 0</span>
+  </div>
+</div>
     <div class="facecam-frame" id="facecamFrame">
       <div class="facecam-label">FACECAM</div>
     </div>
